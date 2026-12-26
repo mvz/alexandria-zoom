@@ -28,15 +28,29 @@ mZoom = rb_define_module("ZOOM");
  */
 static VALUE cZoomConnection;
 
+static void rbz_connection_free(void* data)
+{
+    ZOOM_connection_destroy(data);
+}
+
+static const rb_data_type_t rbz_connection_type = {
+    .wrap_struct_name = "rbz_connection",
+    .function = {
+        .dmark = NULL,
+        .dfree = rbz_connection_free,
+        .dsize = NULL
+    },
+    .data = NULL,
+    .flags = RUBY_TYPED_FREE_IMMEDIATELY,
+};
 
 static VALUE
 rbz_connection_make (ZOOM_connection connection)
 {
     return connection != NULL
-        ? Data_Wrap_Struct (cZoomConnection,
-                            NULL,
-                            ZOOM_connection_destroy,
-                            connection)
+        ? TypedData_Wrap_Struct (cZoomConnection,
+                                 &rbz_connection_type,
+                                 connection)
         : Qnil;
 }
 
@@ -45,7 +59,7 @@ rbz_connection_get (VALUE obj)
 {
     ZOOM_connection connection;
         
-    Data_Get_Struct (obj, struct ZOOM_connection_p, connection);
+    TypedData_Get_Struct (obj, struct ZOOM_connection_p, &rbz_connection_type, connection);
     assert (connection != NULL);
 
     return connection;

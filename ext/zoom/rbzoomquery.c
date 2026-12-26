@@ -27,14 +27,29 @@ mZoom = rb_define_module("ZOOM");
  */
 static VALUE cZoomQuery;
 
+static void rbz_query_free(void* data)
+{
+    ZOOM_query_destroy(data);
+}
+
+static const rb_data_type_t rbz_query_type = {
+    .wrap_struct_name = "rbz_query",
+    .function = {
+        .dmark = NULL,
+        .dfree = rbz_query_free,
+        .dsize = NULL
+    },
+    .data = NULL,
+    .flags = RUBY_TYPED_FREE_IMMEDIATELY,
+};
+
 static VALUE
 rbz_query_make (ZOOM_query query)
 {
     return query != NULL
-        ? Data_Wrap_Struct (cZoomQuery,
-                            NULL,
-                            ZOOM_query_destroy,
-                            query)
+        ? TypedData_Wrap_Struct (cZoomQuery,
+                                 &rbz_query_type,
+                                 query)
         : Qnil;
 }
 
@@ -43,7 +58,7 @@ rbz_query_get (VALUE obj)
 {
     ZOOM_query query;
         
-    Data_Get_Struct (obj, struct ZOOM_query_p, query);
+    TypedData_Get_Struct (obj, struct ZOOM_query_p, &rbz_query_type, query);
     assert (query != NULL);
 
     return query;
