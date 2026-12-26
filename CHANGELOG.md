@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.3 / 2026-12-26
+
+* Support Ruby 3.3 through 4.1, dropping support for Ruby 3.2
+   * Drop support for Ruby 3.2 ([#21] by [mvz])
+   * Replace use of deprecated `Data_*` functions with `TypedData_*`
+     ([#25] by [mvz])
+   * Support Ruby 4.1 ([#24] by [mvz])
+
+[#21]: https://github.com/mvz/alexandria-zoom/pull/21
+[#24]: https://github.com/mvz/alexandria-zoom/pull/24
+[#25]: https://github.com/mvz/alexandria-zoom/pull/25
+
 ## 0.6.2 / 2026-05-09
 
 * Support Ruby 3.2 through 4.0, dropping support for Ruby 3.1
