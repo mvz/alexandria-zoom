@@ -30,6 +30,21 @@ mZoom = rb_define_module("ZOOM");
  */
 static VALUE cZoomPackage;
 
+static void rbz_package_free(void* data)
+{
+    ZOOM_package_destroy(data);
+}
+
+static const rb_data_type_t rbz_package_type = {
+    .wrap_struct_name = "rbz_package",
+    .function = {
+        .dmark = NULL,
+        .dfree = rbz_package_free,
+        .dsize = NULL
+    },
+    .data = NULL,
+    .flags = RUBY_TYPED_FREE_IMMEDIATELY,
+};
 
 static ZOOM_package
 rbz_package_get (VALUE obj)
@@ -39,7 +54,7 @@ rbz_package_get (VALUE obj)
 	if (cZoomPackage == Qnil)
 		rb_raise(rb_eRuntimeError, "cZoomPackage is nil: has destroy() already been called on this Package?");
         
-    Data_Get_Struct (obj, struct ZOOM_package_p, package);
+    TypedData_Get_Struct (obj, struct ZOOM_package_p, &rbz_package_type, package);
     assert (package != NULL);
 
     return package;
@@ -66,10 +81,9 @@ rbz_package_make (ZOOM_connection connection, ZOOM_options options)
 	rb_raise(rb_eRuntimeError, "cZoomPackage is nil: has destroy() already been called on this Package?");
 
   return package != NULL
-      ? Data_Wrap_Struct (cZoomPackage,
-                          NULL,
-                          ZOOM_package_destroy,
-                          package)
+      ? TypedData_Wrap_Struct (cZoomPackage,
+                               &rbz_package_type,
+                               package)
       : Qnil;
 }
 

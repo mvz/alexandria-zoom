@@ -29,14 +29,29 @@ mZoom = rb_define_module("ZOOM");
  */
 static VALUE cZoomRecord;
 
+static void rbz_record_free(void* data)
+{
+    ZOOM_record_destroy(data);
+}
+
+static const rb_data_type_t rbz_record_datatype = {
+    .wrap_struct_name = "rbz_record",
+    .function = {
+        .dmark = NULL,
+        .dfree = rbz_record_free,
+        .dsize = NULL
+    },
+    .data = NULL,
+    .flags = RUBY_TYPED_FREE_IMMEDIATELY,
+};
+
 VALUE
 rbz_record_make (ZOOM_record record)
 {
     return record != NULL
-        ? Data_Wrap_Struct (cZoomRecord,
-                            NULL,
-                            ZOOM_record_destroy,
-                            record)
+        ? TypedData_Wrap_Struct (cZoomRecord,
+                                 &rbz_record_datatype,
+                                 record)
         : Qnil;
 }
 
@@ -45,7 +60,7 @@ rbz_record_get (VALUE obj)
 {
     ZOOM_record record;
         
-    Data_Get_Struct (obj, struct ZOOM_record_p, record);
+    TypedData_Get_Struct (obj, struct ZOOM_record_p, &rbz_record_datatype, record);
     assert (record != NULL);
 
     return record;
